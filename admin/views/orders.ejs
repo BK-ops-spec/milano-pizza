@@ -1,0 +1,74 @@
+<%- include('partials/head', { title }) %>
+<div class="shell">
+  <%- include('partials/sidebar') %>
+  <main class="main">
+    <header class="page-head">
+      <h1>Orders</h1>
+      <p>Current orders need action. Previous orders are kept here with full details.</p>
+    </header>
+    <% if (updated) { %><p class="notice ok">Order status updated.</p><% } %>
+
+    <section class="panel">
+      <h2>Current orders <span class="count"><%= current.length %></span></h2>
+      <% if (current.length === 0) { %>
+        <p class="empty">No current orders. New customer checkouts will appear here.</p>
+      <% } else { %>
+        <table>
+          <thead><tr><th>Ref</th><th>Customer</th><th>Service</th><th>Total</th><th>Placed</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <% current.forEach(function(order) { %>
+              <tr>
+                <td><code><%= order.reference %></code></td>
+                <td><%= order.customer.name %><small><%= order.customer.phone %></small></td>
+                <td><%= order.service %><small><%= order.eta %></small></td>
+                <td><%= money(order.total) %></td>
+                <td><%= order.createdAt %></td>
+                <td><span class="badge badge-<%= order.status %>"><%= order.status %></span></td>
+                <td>
+                  <div class="row-actions">
+                    <a class="edit" href="/admin/orders/<%= order.dbId %>">Details</a>
+                    <form method="post" action="/admin/orders/<%= order.dbId %>/status">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <input type="hidden" name="status" value="preparing">
+                      <button type="submit">Preparing</button>
+                    </form>
+                    <form method="post" action="/admin/orders/<%= order.dbId %>/status">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <input type="hidden" name="status" value="completed">
+                      <button type="submit">Complete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+
+    <section class="panel">
+      <h2>Previous orders <span class="count"><%= previous.length %></span></h2>
+      <% if (previous.length === 0) { %>
+        <p class="empty">No previous orders yet.</p>
+      <% } else { %>
+        <table>
+          <thead><tr><th>Ref</th><th>Customer</th><th>Service</th><th>Total</th><th>Placed</th><th>Status</th><th></th></tr></thead>
+          <tbody>
+            <% previous.forEach(function(order) { %>
+              <tr>
+                <td><code><%= order.reference %></code></td>
+                <td><%= order.customer.name %><small><%= order.customer.phone %></small></td>
+                <td><%= order.service %></td>
+                <td><%= money(order.total) %></td>
+                <td><%= order.createdAt %></td>
+                <td><span class="badge badge-<%= order.status %>"><%= order.status %></span></td>
+                <td><a class="edit" href="/admin/orders/<%= order.dbId %>">Details</a></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+  </main>
+</div>
+<%- include('partials/foot') %>

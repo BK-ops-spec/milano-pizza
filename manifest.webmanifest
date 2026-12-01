@@ -1,0 +1,57 @@
+{
+  "name": "Milano Pizza — Mile End",
+  "short_name": "Milano Pizza",
+  "description": "Late-night pizza, burgers and halal favourites from 8 Grove Road, Mile End. Order delivery or collection.",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "portrait-primary",
+  "background_color": "#14100d",
+  "theme_color": "#171310",
+  "categories": ["food", "shopping", "lifestyle"],
+  "icons": [
+    {
+      "src": "assets/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "assets/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Order food",
+      "short_name": "Menu",
+      "description": "Browse the Milano menu",
+      "url": "./#menu",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Offers & deals",
+      "short_name": "Deals",
+      "description": "See the latest meal deals",
+      "url": "./#deals",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Find us",
+      "short_name": "Find us",
+      "description": "Address, hours and directions",
+      "url": "./#find-us",
+      "icons": [{ "src": "assets/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

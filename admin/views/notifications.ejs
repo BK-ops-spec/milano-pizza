@@ -1,0 +1,41 @@
+<%- include('partials/head', { title }) %>
+<div class="shell">
+  <%- include('partials/sidebar') %>
+  <main class="main">
+    <header class="page-head">
+      <h1>Order alerts</h1>
+      <p>New customer orders appear here and raise an alert in this portal.</p>
+    </header>
+    <% if (marked) { %><p class="notice ok">All alerts marked as read.</p><% } %>
+    <section class="panel">
+      <div class="row-actions">
+        <button class="primary" type="button" data-enable-notifications>Enable desktop alerts</button>
+        <form method="post" action="/admin/notifications/read">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+          <button type="submit">Mark all as read</button>
+        </form>
+      </div>
+      <p class="note">Keep this page open to receive live order alerts. Desktop alerts also need browser permission.</p>
+    </section>
+    <section class="panel">
+      <h2>Recent alerts</h2>
+      <% if (!items.length) { %>
+        <p class="empty">No order alerts yet.</p>
+      <% } else { %>
+        <table>
+          <thead><tr><th>Alert</th><th>Received</th><th>Status</th></tr></thead>
+          <tbody>
+            <% items.forEach(function(item) { %>
+              <tr>
+                <td><%= item.message %><small><a href="/admin/orders/<%= item.order_id %>">View order</a></small></td>
+                <td><%= item.created_at %></td>
+                <td><span class="badge <%= item.read_at ? 'badge-completed' : 'badge-new' %>"><%= item.read_at ? 'Read' : 'Unread' %></span></td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      <% } %>
+    </section>
+  </main>
+</div>
+<%- include('partials/foot') %>

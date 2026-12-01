@@ -1,0 +1,14 @@
+3)  MILANO-PIZZA
+Start admin backend (receives orders):
+cd /home/bsris/milano-admin
+npm install   # only if node_modules missing
+ADMIN_PORT=3001 node server.js
+Admin: http://[::1]:3001/admin/login or http://192.168.1.212:3001/admin/login
+
+Start customer site:
+cd /home/bsris/milano-pizza
+python3 -m http.server 5500 --bind ::1
+Open: http://[::1]:5500/
+
+cd /home/bsris/milano-pizza && python3 -m http.server 8000 
+cd /home/bsris/milano-admin && ADMIN_PASSWORD='your-password' node server.js 

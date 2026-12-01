@@ -1,0 +1,19 @@
+{
+  "name": "milano-admin",
+  "version": "1.0.0",
+  "description": "Private admin portal for Milano Pizza — Mile End",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "test": "node test.js"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "commonjs",
+  "dependencies": {
+    "ejs": "^7.0.2",
+    "express": "^5.3.0"
+  }
+}

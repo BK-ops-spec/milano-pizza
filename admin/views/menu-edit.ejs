@@ -1,0 +1,50 @@
+<%- include('partials/head', { title }) %>
+<div class="shell">
+  <%- include('partials/sidebar') %>
+  <main class="main">
+    <header class="page-head">
+      <h1>Edit item</h1>
+      <p><%= category.name %> · <code><%= item.id %></code></p>
+    </header>
+    <% if (error) { %><p class="error"><%= error %></p><% } %>
+    <section class="panel">
+      <form method="post" action="/admin/menu/<%= item.id %>">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <label>Name
+          <input type="text" name="name" maxlength="120" value="<%= item.name %>" required>
+        </label>
+        <label>Description
+          <textarea name="desc" maxlength="400" rows="3" required><%= item.desc %></textarea>
+        </label>
+        <div class="row">
+          <label>Delivery price
+            <input type="number" name="priceDelivery" step="0.01" min="0" max="10000" value="<%= item.priceDelivery == null ? item.price : item.priceDelivery %>" required>
+          </label>
+          <label>Collection price
+            <input type="number" name="priceCollection" step="0.01" min="0" max="10000" value="<%= item.priceCollection == null ? item.price : item.priceCollection %>" required>
+          </label>
+          <label>Image filename
+            <input type="text" name="img" value="<%= item.img || '' %>" placeholder="margherita.jpg">
+          </label>
+        </div>
+        <label>Tags
+          <input type="text" name="tags" value="<%= (item.tags || []).join(', ') %>" placeholder="Veggie, Spicy">
+        </label>
+        <label class="check">
+          <input type="checkbox" name="popular" <%= item.popular ? 'checked' : '' %>>
+          Mark as popular
+        </label>
+        <label class="check">
+          <input type="checkbox" name="available" <%= item.available === false ? '' : 'checked' %>>
+          Available to order on the customer portal
+        </label>
+        <p class="warn">Changing availability publishes the menu immediately.</p>
+        <div class="actions">
+          <button class="primary" type="submit">Save changes</button>
+          <a class="ghost" href="/admin/menu">Cancel</a>
+        </div>
+      </form>
+    </section>
+  </main>
+</div>
+<%- include('partials/foot') %>

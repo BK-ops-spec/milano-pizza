@@ -1,0 +1,480 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Milano Admin</title>
+  <style>
+    :root {
+      --bg: #14100d;
+      --surface: #1e1813;
+      --line: rgba(247, 234, 217, 0.12);
+      --cream: #f7ead9;
+      --muted: #b7a692;
+      --orange: #ff6b35;
+      --gold: #f4b942;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(900px 500px at 100% 0, rgba(255, 107, 53, 0.08), transparent 60%), var(--bg);
+      color: var(--cream);
+      font-family: "Segoe UI", Arial, sans-serif;
+      font-size: 14px;
+      line-height: 1.55;
+    }
+    .wrap { max-width: 1080px; margin: 0 auto; padding: 32px 20px 60px; }
+    .card {
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--surface);
+      margin-bottom: 18px;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 800; letter-spacing: 0.04em; }
+    .mark {
+      display: grid; place-items: center; width: 38px; height: 38px;
+      border-radius: 12px; background: var(--orange); color: #171310;
+      font-size: 22px; font-weight: 900;
+    }
+    h1 { margin: 20px 0 4px; font-size: 30px; }
+    h2 { margin: 0 0 12px; font-size: 20px; }
+    p { color: var(--muted); }
+    label { display: grid; gap: 6px; margin-bottom: 14px; color: var(--muted); font-weight: 600; }
+    input, textarea {
+      width: 100%; padding: 11px 13px; border: 1px solid var(--line);
+      border-radius: 10px; background: var(--bg); color: var(--cream); font: inherit;
+    }
+    button, .ghost {
+      display: inline-flex; align-items: center; justify-content: center;
+      padding: 11px 16px; border: 0; border-radius: 10px;
+      font: inherit; font-weight: 700; cursor: pointer; text-decoration: none;
+    }
+    .primary { background: var(--orange); color: #171310; }
+    .ghost { background: rgba(247, 234, 217, 0.08); color: var(--cream); }
+    .ghost.is-active { background: var(--orange); color: #171310; }
+    select { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); color: var(--cream); font: inherit; }
+    .error { color: #ff8f70; }
+    .order-detail { margin-top: 8px; padding: 10px; border-radius: 8px; background: var(--bg); min-width: 240px; }
+    .order-detail p { margin: 6px 0; }
+    .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; }
+    .stat { padding: 16px; border: 1px solid var(--line); border-radius: 14px; background: var(--bg); }
+    .stat strong { display: block; font-size: 26px; color: var(--orange); }
+    .stat span { color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 10px 8px; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+    th { color: var(--muted); font-size: 11px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .row-actions { display: flex; gap: 6px; }
+    .row-actions button { padding: 6px 10px; font-size: 12px; }
+    .add-form { display: grid; grid-template-columns: 1.2fr 1.8fr 90px 1fr auto; gap: 8px; align-items: end; margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .add-form label { margin: 0; font-size: 11px; }
+    .add-form input { padding: 8px 10px; }
+    .add-form button { padding: 8px 12px; font-size: 12px; }
+    .login { width: min(420px, 100%); margin: 12vh auto; }
+    .hidden { display: none; }
+    .toolbar { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .note { font-size: 12px; }
+    .alert {
+      margin-bottom: 16px; padding: 12px 14px; border: 1px solid var(--line);
+      border-left: 4px solid var(--orange); border-radius: 10px; background: var(--bg);
+      color: var(--cream); font-weight: 700; cursor: pointer;
+    }
+    @media (max-width: 760px) {
+      .add-form { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div id="login-view" class="card login">
+      <div class="brand"><span class="mark">M</span><span>Milano Admin</span></div>
+      <h1>Admin login</h1>
+      <p>Enter the static password: <code>your-password</code></p>
+      <form id="login-form">
+        <label>Password<input type="password" id="password" required autofocus></label>
+        <p id="login-error" class="error hidden"></p>
+        <button class="primary" type="submit">Log in</button>
+      </form>
+      <p class="note">Menu edits sync instantly with the customer site in this browser.</p>
+    </div>
+
+    <div id="app-view" class="hidden">
+      <div class="toolbar">
+        <div class="brand"><span class="mark">M</span><span>Milano Admin</span></div>
+        <button class="ghost" id="menu-tab">Menu</button>
+        <button class="ghost" id="orders-tab">Orders <span id="orders-tab-count"></span></button>
+        <button class="ghost" id="logout">Log out</button>
+      </div>
+      <div id="new-order-alert" class="alert hidden" role="alert"></div>
+      <div id="menu-view">
+        <p class="note">Changes save immediately and appear on the customer page.</p>
+        <div class="card">
+          <div class="stat-grid" id="stats"></div>
+        </div>
+        <div id="categories"></div>
+      </div>
+      <div id="orders-view" class="hidden">
+        <div class="card">
+          <h2>Current orders <span id="current-count"></span></h2>
+          <div id="current-orders"></div>
+        </div>
+        <div class="card">
+          <h2>Previous orders <span id="previous-count"></span></h2>
+          <div id="previous-orders"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="../milano-pizza/js/menu-data.js"></script>
+  <script>
+    const KEY = "milano-local-menu-v1";
+    const SESSION = "milano-local-admin-v1";
+    const ORDERS_KEY = "milano-orders-v1";
+    const DAY = 24 * 60 * 60 * 1000;
+    const data = normaliseMenuPrices(window.MILANO);
+    const sourceCategories = data.categories;
+    const money = (value) => "£" + Number(value || 0).toFixed(2);
+
+    function normaliseMenuPrices(menu) {
+      if (!menu) return menu;
+      (menu.categories || []).forEach((category) => {
+        (category.items || []).forEach((item) => {
+          const valid = (value) => value !== null && value !== "" && Number.isFinite(Number(value));
+          if (!valid(item.priceDelivery)) {
+            item.priceDelivery = valid(item.price) ? Number(item.price) : 0;
+          }
+          if (!valid(item.priceCollection)) {
+            item.priceCollection = Number(item.priceDelivery);
+          }
+          if (!valid(item.price)) {
+            item.price = Number(item.priceDelivery);
+          }
+        });
+      });
+      return menu;
+    }
+
+    let lastAlertRef = "";
+    const loginView = document.getElementById("login-view");
+    const appView = document.getElementById("app-view");
+
+    function esc(value) {
+      return String(value).replace(/[&<>"']/g, (char) => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[char]));
+    }
+
+    function itemOptionsText(item) {
+      const options = item.options || {};
+      const parts = [];
+      if (options.toppings && options.toppings.length) {
+        parts.push(options.toppings.map((topping) => "+" + topping.name).join(", "));
+      }
+      if (options.note) parts.push(options.note);
+      if (options.pizzas && options.pizzas.length) {
+        parts.push(options.pizzas.map((pizza) => pizza.size + " " + pizza.name).join(", "));
+      }
+      if (options.selections && options.selections.length) {
+        parts.push(options.selections.map((selection) => selection.label + ": " + selection.value).join(", "));
+      }
+      if (options.included && options.included.length) {
+        parts.push(options.included.join(", "));
+      }
+      return parts.filter(Boolean).join("; ");
+    }
+
+    function cleanupOrders() {
+      const orders = loadOrders();
+      const cutoff = Date.now() - DAY;
+      const kept = orders.filter((order) => {
+        if (!["completed", "cancelled"].includes(order.status || "new")) return true;
+        const time = Date.parse(order.updatedAt || order.createdAt || "");
+        return !Number.isFinite(time) || time >= cutoff;
+      });
+      if (kept.length !== orders.length) saveOrders(kept);
+      return kept.length !== orders.length;
+    }
+
+    function notifyLatestOrder() {
+      const orders = loadOrders();
+      const latest = orders[orders.length - 1];
+      if (!latest || !latest.reference || latest.reference === lastAlertRef) return;
+      lastAlertRef = latest.reference;
+      const alert = document.getElementById("new-order-alert");
+      alert.textContent = "New order " + latest.reference + " — " + money(latest.total) +
+        " from " + (latest.customerName || "a customer");
+      alert.classList.remove("hidden");
+    }
+
+    function loadSaved() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(KEY) || "null");
+        if (saved && saved.categories) {
+          Object.assign(data, saved);
+          if (!data.categories.some((category) => category.id === "deals")) {
+            const deals = sourceCategories.find((category) => category.id === "deals");
+            if (deals) data.categories.unshift(deals);
+          }
+          normaliseMenuPrices(data);
+        }
+      } catch (error) {
+        return;
+      }
+    }
+
+    function slug(value) {
+      return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "item";
+    }
+
+    function render() {
+      const stats = document.getElementById("stats");
+      const items = data.categories.reduce((sum, category) => sum + category.items.length, 0);
+      const deals = data.categories.find((category) => category.id === "deals");
+      stats.innerHTML = [
+        ["Categories", data.categories.length],
+        ["Menu items", items],
+        ["Deals", deals ? deals.items.length : 0],
+        ["Orders", loadOrders().length]
+      ].map(([label, value]) => '<div class="stat"><strong>' + value + '</strong><span>' + label + '</span></div>').join("");
+
+      const host = document.getElementById("categories");
+      host.innerHTML = data.categories.map((category, categoryIndex) => {
+        const rows = category.items.map((item, itemIndex) => {
+          const id = esc(item.id);
+          const name = esc(item.name);
+          const desc = esc(item.desc);
+          const available = item.available !== false;
+          return '<tr>' +
+            '<td><input data-c="' + categoryIndex + '" data-i="' + itemIndex + '" data-f="name" value="' + name + '"></td>' +
+            '<td><input data-c="' + categoryIndex + '" data-i="' + itemIndex + '" data-f="desc" value="' + desc + '"></td>' +
+            '<td><button class="ghost" data-available="' + categoryIndex + ':' + itemIndex + '">' +
+              (available ? 'Not available' : 'Mark available') + '</button></td>' +
+            '<td><input data-c="' + categoryIndex + '" data-i="' + itemIndex + '" data-f="priceDelivery" value="' + esc(item.priceDelivery) + '"></td>' +
+            '<td><input data-c="' + categoryIndex + '" data-i="' + itemIndex + '" data-f="priceCollection" value="' + esc(item.priceCollection) + '"></td>' +
+            '<td><input data-c="' + categoryIndex + '" data-i="' + itemIndex + '" data-f="img" value="' + esc(item.img || "") + '"></td>' +
+            '<td><div class="row-actions">' +
+              '<button class="primary" data-save="' + categoryIndex + ':' + itemIndex + '">Save</button>' +
+              '<button class="ghost" data-delete="' + categoryIndex + ':' + itemIndex + '">Delete</button>' +
+            '</div></td>' +
+          '</tr>';
+        }).join("");
+        const addLabel = category.id === "deals" ? "Add deal" : "Add product";
+        return '<section class="card"><h2>' + esc(category.name) + '</h2><table>' +
+          '<thead><tr><th>Name</th><th>Description</th><th>Availability</th><th>Delivery</th><th>Collection</th><th>Image</th><th>Actions</th></tr></thead>' +
+          '<tbody>' + rows + '</tbody></table>' +
+          '<form class="add-form" data-add-category="' + categoryIndex + '">' +
+            '<label>Name<input data-new-name required placeholder="New product"></label>' +
+            '<label>Description<input data-new-desc required placeholder="What is it?"></label>' +
+            '<label>Delivery<input data-new-price-delivery type="number" min="0" step="0.01" required></label>' +
+            '<label>Collection<input data-new-price-collection type="number" min="0" step="0.01" required></label>' +
+            '<label>Image file<input data-new-img placeholder="leave blank"></label>' +
+            '<button class="primary" type="submit">' + addLabel + '</button>' +
+          '</form></section>';
+      }).join("");
+
+      host.querySelectorAll("[data-save]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const parts = button.getAttribute("data-save").split(":");
+          const categoryIndex = Number(parts[0]);
+          const itemIndex = Number(parts[1]);
+          const item = data.categories[categoryIndex].items[itemIndex];
+          const fields = host.querySelectorAll('[data-c="' + categoryIndex + '"][data-i="' + itemIndex + '"]');
+          fields.forEach((field) => {
+            const key = field.getAttribute("data-f");
+            let value = field.value.trim();
+            if (key === "priceDelivery" || key === "priceCollection") {
+              const number = Number(value);
+              value = Number.isFinite(number) && number >= 0 ? number : item[key];
+            }
+            item[key] = value;
+            if (key === "priceDelivery") item.price = value;
+          });
+          localStorage.setItem(KEY, JSON.stringify(data));
+          render();
+        });
+      });
+
+      host.querySelectorAll("[data-available]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const parts = button.getAttribute("data-available").split(":");
+          const item = data.categories[Number(parts[0])].items[Number(parts[1])];
+          item.available = item.available === false;
+          localStorage.setItem(KEY, JSON.stringify(data));
+          render();
+        });
+      });
+
+      host.querySelectorAll("[data-delete]").forEach((button) => {
+        button.addEventListener("click", () => {
+          const parts = button.getAttribute("data-delete").split(":");
+          const category = data.categories[Number(parts[0])];
+          const index = Number(parts[1]);
+          if (!window.confirm("Delete " + category.items[index].name + " from the customer menu?")) return;
+          category.items.splice(index, 1);
+          localStorage.setItem(KEY, JSON.stringify(data));
+          render();
+        });
+      });
+
+      host.querySelectorAll("[data-add-category]").forEach((form) => {
+        form.addEventListener("submit", (event) => {
+          event.preventDefault();
+          const categoryIndex = Number(form.getAttribute("data-add-category"));
+          const name = form.querySelector("[data-new-name]").value.trim();
+          const desc = form.querySelector("[data-new-desc]").value.trim();
+          const priceDelivery = Number(form.querySelector("[data-new-price-delivery]").value);
+          const priceCollection = Number(form.querySelector("[data-new-price-collection]").value);
+          const img = form.querySelector("[data-new-img]").value.trim().replace(/^.*\//, "") || "";
+          if (!name || !desc || !Number.isFinite(priceDelivery) || priceDelivery < 0 ||
+              !Number.isFinite(priceCollection) || priceCollection < 0) return;
+          data.categories[categoryIndex].items.push({
+            id: slug(name) + "-" + Date.now().toString(36),
+            name,
+            desc,
+            price: Math.round(priceDelivery * 100) / 100,
+            priceDelivery: Math.round(priceDelivery * 100) / 100,
+            priceCollection: Math.round(priceCollection * 100) / 100,
+            img,
+            available: true
+          });
+          localStorage.setItem(KEY, JSON.stringify(data));
+          render();
+        });
+      });
+    }
+
+    function loadOrders() {
+      try {
+        const orders = JSON.parse(localStorage.getItem(ORDERS_KEY) || "[]");
+        return Array.isArray(orders) ? orders : [];
+      } catch (error) {
+        return [];
+      }
+    }
+
+    function saveOrders(orders) {
+      localStorage.setItem(ORDERS_KEY, JSON.stringify(orders));
+    }
+
+    function orderRows(list) {
+      if (!list.length) return '<p class="note">No orders here yet.</p>';
+      return '<table><thead><tr><th>Ref</th><th>Customer</th><th>Service</th><th>Total</th><th>Placed</th><th>Status</th><th>Details</th></tr></thead><tbody>' +
+        list.map((order) => {
+          const status = order.status || "new";
+          const options = ["new", "preparing", "completed", "cancelled"].map((value) =>
+            '<option value="' + value + '"' + (value === status ? " selected" : "") + '>' + value + '</option>'
+          ).join("");
+          const items = (order.items || []).map((item) => {
+            const options = itemOptionsText(item);
+            return '<div>' + esc(item.qty) + ' × ' + esc(item.name) + ' — ' +
+              money(item.lineTotal || item.price * item.qty) +
+              (options ? '<br><span class="note">' + esc(options) + '</span>' : '') + '</div>';
+          }).join("");
+          const detail = '<details><summary>View</summary><div class="order-detail">' +
+            '<p><strong>Items</strong></p>' + (items || '<p>No items listed.</p>') +
+            '<p><strong>Contact</strong><br>' + esc(order.customerPhone || "—") + '<br>' + esc(order.customerEmail || "—") + '</p>' +
+            '<p><strong>Delivery</strong><br>' + esc(order.address || "—") + ' ' + esc(order.postcode || "") + '</p>' +
+            '<p><strong>Notes</strong><br>' + esc(order.notes || "—") + '</p>' +
+            '<p><strong>Payment</strong><br>' + esc(order.payment || "—") + '</p>' +
+            '</div></details>';
+          return '<tr>' +
+            '<td><code>' + esc(order.reference) + '</code></td>' +
+            '<td>' + esc(order.customerName) + '<br><span class="note">' + esc(order.customerPhone || "") + '</span></td>' +
+            '<td>' + esc(order.service) + '<br><span class="note">' + esc(order.eta || "") + '</span></td>' +
+            '<td>' + money(order.total) + '</td>' +
+            '<td>' + esc(order.createdAt || "") + '</td>' +
+            '<td><select data-order-status="' + order._i + '">' + options + '</select></td>' +
+            '<td>' + detail + '</td>' +
+          '</tr>';
+        }).join("") + '</tbody></table>';
+    }
+
+    function renderOrders() {
+      cleanupOrders();
+      const indexed = loadOrders().map((order, index) => Object.assign({ _i: index }, order));
+      const current = indexed.filter((order) => !order.status || order.status === "new" || order.status === "preparing");
+      const previous = indexed.filter((order) => order.status === "completed" || order.status === "cancelled");
+      document.getElementById("current-count").textContent = "(" + current.length + ")";
+      document.getElementById("previous-count").textContent = "(" + previous.length + ")";
+      document.getElementById("orders-tab-count").textContent = indexed.length ? "(" + indexed.length + ")" : "";
+      document.getElementById("current-orders").innerHTML = orderRows(current);
+      document.getElementById("previous-orders").innerHTML = orderRows(previous);
+      document.querySelectorAll("[data-order-status]").forEach((select) => {
+        select.addEventListener("change", () => {
+          const orders = loadOrders();
+          const index = Number(select.getAttribute("data-order-status"));
+          if (orders[index]) orders[index].status = select.value;
+          saveOrders(orders);
+          renderOrders();
+          render();
+        });
+      });
+    }
+
+    function showTab(name) {
+      document.getElementById("menu-view").classList.toggle("hidden", name !== "menu");
+      document.getElementById("orders-view").classList.toggle("hidden", name !== "orders");
+      document.getElementById("menu-tab").classList.toggle("is-active", name === "menu");
+      document.getElementById("orders-tab").classList.toggle("is-active", name === "orders");
+      if (name === "orders") renderOrders();
+    }
+
+    function showApp() {
+      loginView.classList.add("hidden");
+      appView.classList.remove("hidden");
+      loadSaved();
+      const existing = loadOrders();
+      lastAlertRef = existing.length ? (existing[existing.length - 1].reference || "") : "";
+      render();
+      renderOrders();
+      showTab("menu");
+    }
+
+    document.getElementById("login-form").addEventListener("submit", (event) => {
+      event.preventDefault();
+      const value = document.getElementById("password").value;
+      if (value !== "your-password" && value !== "milano-admin") {
+        const error = document.getElementById("login-error");
+        error.textContent = "Incorrect password.";
+        error.classList.remove("hidden");
+        return;
+      }
+      sessionStorage.setItem(SESSION, "1");
+      showApp();
+    });
+
+    document.getElementById("logout").addEventListener("click", () => {
+      sessionStorage.removeItem(SESSION);
+      appView.classList.add("hidden");
+      loginView.classList.remove("hidden");
+      document.getElementById("password").value = "";
+    });
+
+    document.getElementById("menu-tab").addEventListener("click", () => showTab("menu"));
+    document.getElementById("orders-tab").addEventListener("click", () => showTab("orders"));
+    document.getElementById("new-order-alert").addEventListener("click", (event) => {
+      event.currentTarget.classList.add("hidden");
+    });
+    window.addEventListener("storage", (event) => {
+      if (event.key !== ORDERS_KEY || appView.classList.contains("hidden")) return;
+      renderOrders();
+      notifyLatestOrder();
+    });
+    window.addEventListener("focus", () => {
+      if (appView.classList.contains("hidden")) return;
+      renderOrders();
+      notifyLatestOrder();
+    });
+    setInterval(cleanupOrders, DAY);
+
+    if (!data) {
+      document.body.innerHTML = '<div class="wrap"><div class="card"><h1>Cannot load menu data</h1>' +
+        '<p>Open this file from the same machine that has <code>/home/bsris/milano-pizza/js/menu-data.js</code>.</p></div></div>';
+    } else if (sessionStorage.getItem(SESSION) === "1") {
+      showApp();
+    }
+  </script>
+</body>
+</html>

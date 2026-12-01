@@ -1,0 +1,32 @@
+<%- include('partials/head', { title }) %>
+<div class="shell">
+  <%- include('partials/sidebar') %>
+  <main class="main">
+    <header class="page-head">
+      <h1>Dashboard</h1>
+      <p>Private back office for Milano Pizza — Mile End.</p>
+    </header>
+    <% if (published) { %><p class="notice ok">Menu published to the customer site.</p><% } %>
+    <div class="stat-grid">
+      <div class="stat"><strong><%= stats.categories %></strong><span>Categories</span></div>
+      <div class="stat"><strong><%= stats.items %></strong><span>Menu items</span></div>
+      <div class="stat"><strong><%= stats.deals %></strong><span>Deals</span></div>
+      <div class="stat"><strong><%= stats.current %></strong><span>Current orders</span></div>
+      <div class="stat"><strong><%= stats.orders %></strong><span>All orders</span></div>
+    </div>
+    <section class="panel">
+      <h2>Publish menu</h2>
+      <% if (stats.published) { %>
+        <p class="ok">The customer menu is in sync with your saved changes.</p>
+      <% } else { %>
+        <p class="warn">You have saved changes that have not been published yet.</p>
+      <% } %>
+      <p>Publishing writes the menu to <code>js/menu-data.js</code> and bumps the service-worker cache so returning customers see the update.</p>
+      <form method="post" action="/admin/publish">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+        <button class="primary" type="submit">Publish to customer site</button>
+      </form>
+    </section>
+  </main>
+</div>
+<%- include('partials/foot') %>

@@ -1,0 +1,49 @@
+<%- include('partials/head', { title }) %>
+<div class="shell">
+  <%- include('partials/sidebar') %>
+  <main class="main">
+    <header class="page-head">
+      <h1>Menu</h1>
+      <p>Edit items, then publish from the dashboard.</p>
+    </header>
+    <% if (saved) { %><p class="notice ok">Item saved. Publish to update the customer site.</p><% } %>
+    <% if (deleted) { %><p class="notice ok">Product deleted from the customer menu.</p><% } %>
+    <% if (availability) { %><p class="notice ok">Availability updated and published to the customer menu.</p><% } %>
+    <p class="warn">Deleting a product or changing availability publishes the menu immediately.</p>
+    <% categories.forEach(function(category) { %>
+      <section class="panel">
+        <h2><%= category.name %></h2>
+        <table>
+          <thead><tr><th>Item</th><th>Delivery</th><th>Collection</th><th>Availability</th><th>Image</th><th>Actions</th></tr></thead>
+          <tbody>
+            <% category.items.forEach(function(item) { %>
+              <% const available = item.available !== false; %>
+              <tr>
+                <td><strong><%= item.name %></strong><small><%= item.desc %></small></td>
+                <td>£<%= Number(item.priceDelivery == null ? item.price : item.priceDelivery).toFixed(2) %></td>
+                <td>£<%= Number(item.priceCollection == null ? item.price : item.priceCollection).toFixed(2) %></td>
+                <td><span class="badge <%= available ? 'badge-completed' : 'badge-cancelled' %>"><%= available ? 'Available' : 'Not available' %></span></td>
+                <td><code><%= item.img || '—' %></code></td>
+                <td>
+                  <div class="row-actions">
+                    <a class="edit" href="/admin/menu/<%= item.id %>">Edit</a>
+                    <form method="post" action="/admin/menu/<%= item.id %>/availability">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <input type="hidden" name="available" value="<%= available ? '0' : '1' %>">
+                      <button type="submit"><%= available ? 'Mark not available' : 'Mark available' %></button>
+                    </form>
+                    <form method="post" action="/admin/menu/<%= item.id %>/delete" data-confirm="Delete <%= item.name %> from the customer menu?">
+                      <input type="hidden" name="_csrf" value="<%= csrfToken %>">
+                      <button class="danger" type="submit">Delete</button>
+                    </form>
+                  </div>
+                </td>
+              </tr>
+            <% }); %>
+          </tbody>
+        </table>
+      </section>
+    <% }); %>
+  </main>
+</div>
+<%- include('partials/foot') %>

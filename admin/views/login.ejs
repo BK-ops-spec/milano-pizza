@@ -1,0 +1,17 @@
+<%- include('partials/head', { title }) %>
+<main class="login-page">
+  <div class="login-card">
+    <div class="brand"><span class="mark">M</span><span>Milano Admin</span></div>
+    <h1>Admin login</h1>
+    <p>Enter the static admin password to continue.</p>
+    <% if (typeof passwordConfigured !== 'undefined' && !passwordConfigured) { %><p class="error">Set ADMIN_PASSWORD before using this portal.</p><% } %>
+    <% if (error) { %><p class="error"><%= error %></p><% } %>
+    <form method="post" action="/admin/login">
+      <label>Password
+        <input type="password" name="password" required autofocus autocomplete="current-password">
+      </label>
+      <button class="primary" type="submit">Log in</button>
+    </form>
+  </div>
+</main>
+<%- include('partials/foot') %>
