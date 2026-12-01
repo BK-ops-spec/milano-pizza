@@ -9,7 +9,7 @@ Customer PWA and admin tooling for the Milano Pizza concept site. The project ha
 | `./` | Public customer portal, menu data, assets, service worker and PWA manifest |
 | `admin/` | Express admin portal for menu editing, publishing and order management |
 
-The customer portal is published with GitHub Pages at <https://bk-ops-spec.github.io/milano-pizza/>. The Express admin portal is a Node app and must be run locally or on a server; it cannot run on GitHub Pages.
+The customer portal is published with GitHub Pages at <https://bk-ops-spec.github.io/milano-pizza/>. The standalone preview admin is published at <https://bk-ops-spec.github.io/milano-pizza/admin/admin-local.html>. The full Express admin portal is a Node app and must be run locally or on a separate server; it cannot run on GitHub Pages.
 
 ## Quick start
 
