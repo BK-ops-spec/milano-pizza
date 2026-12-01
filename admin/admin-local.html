@@ -127,7 +127,7 @@
     </div>
   </div>
 
-  <script src="../milano-pizza/js/menu-data.js"></script>
+  <script src="../js/menu-data.js"></script>
   <script>
     const KEY = "milano-local-menu-v1";
     const SESSION = "milano-local-admin-v1";
@@ -471,7 +471,7 @@
 
     if (!data) {
       document.body.innerHTML = '<div class="wrap"><div class="card"><h1>Cannot load menu data</h1>' +
-        '<p>Open this file from the same machine that has <code>/home/bsris/milano-pizza/js/menu-data.js</code>.</p></div></div>';
+        '<p>Could not load <code>js/menu-data.js</code> from the site root.</p></div></div>';
     } else if (sessionStorage.getItem(SESSION) === "1") {
       showApp();
     }
